@@ -4,234 +4,531 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>آنی‌مارو | خرید آسان در تنکابن</title>
+<title>آنی‌مارو | بازار شهر، دم در خانه!</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f7f3;color:#26352c;font-family:Tahoma,Arial}
-header{background:#147c46;color:white;padding:22px 16px;text-align:center}
-header h1{font-size:30px;margin:4px}
-header p{margin:8px}
-main{max-width:750px;margin:auto;padding:15px}
-.top{display:flex;gap:8px;margin:15px 0}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit;margin:5px 0}
-button{border:0;border-radius:10px;padding:12px;font:inherit;cursor:pointer}
-.orange{background:#f28b20;color:white}
-.green{background:#147c46;color:white}
-.gray{background:#e8eee9;color:#26352c}
-.top button{white-space:nowrap}
-h2{font-size:19px;margin-top:24px}
-.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.cat{background:white;border-radius:12px;padding:13px 5px;text-align:center;cursor:pointer;border:1px solid #eee}
-.cat span{display:block;font-size:25px;margin-bottom:6px}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.product{background:white;border-radius:14px;padding:10px;box-shadow:0 2px 8px #0000000c}
-.product img{width:100%;height:115px;object-fit:cover;border-radius:10px;background:#eee}
-.product h3{font-size:14px;margin:9px 0}
-.price{color:#147c46;font-weight:bold;margin:8px 0}
-.product button{width:100%}
-.panel,.cart{background:white;padding:15px;border-radius:14px;margin-top:18px}
-.hidden{display:none}
-.actions{display:flex;gap:7px;margin-top:8px}
-.actions button{flex:1}
-.line{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:10px 0}
-.line button{padding:7px 11px}
-small{color:#777}
-footer{text-align:center;padding:25px;color:#777}
-.notice{padding:12px;background:#fff3dc;border-radius:10px;margin:12px 0;font-size:13px}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f5f7f2;color:#243328}
+header{background:#187b48;color:white;padding:20px 14px;text-align:center}
+header h1{margin:0;font-size:28px}
+header p{margin:8px 0 0}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;background:white;position:sticky;top:0;z-index:5}
+button{border:0;border-radius:9px;padding:11px 15px;background:#187b48;color:white;font-size:14px;cursor:pointer}
+button.orange{background:#f28b22}
+button.gray{background:#647067}
+button.red{background:#bd3939}
+button:disabled{opacity:.5}
+main{max-width:950px;margin:18px auto;padding:0 12px}
+h2{font-size:20px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ccd5cc;border-radius:8px;margin:6px 0 12px;font:inherit;background:white}
+label{font-size:14px}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.card{background:white;border-radius:12px;padding:12px;box-shadow:0 2px 8px #0000000c}
+.card img{width:100%;height:115px;object-fit:cover;border-radius:8px;background:#edf1eb}
+.card h3{font-size:15px;margin:9px 0}
+.price{font-weight:bold;color:#187b48;margin:8px 0}
+.small{font-size:12px;color:#68756b}
+.panel{background:white;border-radius:12px;padding:15px;margin:14px 0;box-shadow:0 2px 8px #0000000c}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.hidden{display:none!important}
+.notice{padding:12px;border-radius:8px;background:#fff3dc;margin:10px 0;font-size:13px}
+.success{background:#e5f6e9}
+.error{background:#ffe9e9}
+.item{border-bottom:1px solid #e8eee8;padding:12px 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <header>
 <h1>🛵 آنی‌مارو</h1>
 <p>بازار شهر، دم در خانه!</p>
-<strong>خرید آسان در سراسر تنکابن</strong>
 </header>
 
+<nav>
+<button onclick="showPage('shop')">فروشگاه</button>
+<button class="orange" onclick="showPage('cart')">سبد خرید <span id="cartCount">۰</span></button>
+<button class="gray" onclick="showPage('admin')">مدیریت</button>
+</nav>
+
 <main>
-<div class="top">
-<input id="search" placeholder="🔍 جست‌وجوی کالا..." oninput="showProducts()">
-<button class="orange" onclick="showCart()">🛒 سبد <span id="count">۰</span></button>
-</div>
-
-<section id="shop">
-<h2>دسته‌بندی کالاها</h2>
-<div class="categories">
-<div class="cat" onclick="filterCat('سوپرمارکت')"><span>🛒</span>سوپرمارکت</div>
-<div class="cat" onclick="filterCat('نان')"><span>🍞</span>نان</div>
-<div class="cat" onclick="filterCat('میوه و سبزی')"><span>🍎</span>میوه و سبزی</div>
-<div class="cat" onclick="filterCat('لبنیات')"><span>🥛</span>لبنیات</div>
-<div class="cat" onclick="filterCat('پروتئینی')"><span>🍗</span>پروتئینی</div>
-<div class="cat" onclick="filterCat('بستنی')"><span>🍦</span>بستنی</div>
-<div class="cat" onclick="filterCat('نوشیدنی')"><span>🥤</span>نوشیدنی</div>
-<div class="cat" onclick="filterCat('تنقلات')"><span>🍫</span>تنقلات</div>
-<div class="cat" onclick="filterCat('شوینده')"><span>🧴</span>شوینده</div>
-</div>
-
-<h2 id="productTitle">محصولات فروشگاه</h2>
-<div class="products" id="products"></div>
+<section id="shopPage">
+<h2>🛍️ محصولات فروشگاه</h2>
+<input id="search" placeholder="جست‌وجوی کالا..." oninput="renderProducts()">
+<div id="categories" class="row"></div>
+<div id="message"></div>
+<div id="products" class="products">در حال دریافت محصولات...</div>
 </section>
 
-<section id="cartPage" class="cart hidden">
-<h2>🛒 سبد خرید شما</h2>
-<div id="cartItems"></div>
-<h3 id="total">جمع کالاها: ۰ تومان</h3>
-<div class="notice">هزینه ارسال جداگانه محاسبه و پیش از تأیید نهایی اعلام می‌شود.</div>
-<h2>مشخصات تحویل</h2>
-<input id="customer" placeholder="نام و نام خانوادگی">
-<input id="phone" placeholder="شماره تماس">
-<textarea id="address" placeholder="آدرس دقیق در تنکابن"></textarea>
-<textarea id="description" placeholder="توضیحات سفارش (اختیاری)"></textarea>
-<button class="green" style="width:100%" onclick="submitOrder()">ثبت درخواست سفارش</button>
-<p id="orderResult"></p>
-<button class="gray" style="width:100%;margin-top:8px" onclick="backShop()">بازگشت به فروشگاه</button>
+<section id="cartPage" class="hidden">
+<h2>🧺 سبد خرید</h2>
+<div id="cartItems" class="panel"></div>
+<div class="panel">
+<h3>اطلاعات تحویل سفارش</h3>
+<label>نام و نام خانوادگی</label>
+<input id="customerName" autocomplete="name" placeholder="نام شما">
+<label>شماره موبایل</label>
+<input id="customerPhone" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxxx">
+<label>آدرس کامل</label>
+<textarea id="customerAddress" rows="3" placeholder="آدرس و نشانی دقیق"></textarea>
+<label>توضیحات سفارش (اختیاری)</label>
+<textarea id="customerDescription" rows="2" placeholder="توضیحات تکمیلی"></textarea>
+<div class="notice">هزینه ارسال جداگانه محاسبه و هنگام هماهنگی سفارش اعلام می‌شود.</div>
+<button class="orange" style="width:100%" id="submitBtn" onclick="submitOrder()">ثبت سفارش</button>
+<div id="orderMessage"></div>
+</div>
 </section>
 
-<section id="admin" class="panel hidden">
-<h2>⚙️ مدیریت محصولات</h2>
-<div class="notice">این پنل در حال حاضر آزمایشی است و فقط روی همین مرورگر اطلاعات را ذخیره می‌کند.</div>
-<input id="pname" placeholder="نام محصول">
-<select id="pcat">
-<option>سوپرمارکت</option><option>نان</option>
-<option>میوه و سبزی</option><option>لبنیات</option>
-<option>پروتئینی</option><option>بستنی</option>
-<option>نوشیدنی</option><option>تنقلات</option><option>شوینده</option>
-</select>
-<input id="pprice" type="number" placeholder="قیمت به تومان">
-<input id="punit" placeholder="واحد (مثلاً عدد، بسته، کیلو)">
-<input id="pimage" placeholder="لینک تصویر کالا (اختیاری)">
-<button class="green" style="width:100%" onclick="saveProduct()">ذخیره محصول</button>
+<section id="adminPage" class="hidden">
+<h2>🔐 مدیریت آنی‌مارو</h2>
+<div id="loginBox" class="panel">
+<p>ورود مدیر</p>
+<label>ایمیل مدیر</label>
+<input id="adminEmail" type="email" placeholder="ایمیل حساب مدیر">
+<label>رمز عبور</label>
+<input id="adminPassword" type="password" placeholder="رمز عبور">
+<button onclick="adminLogin()">ورود به پنل مدیریت</button>
+<div id="loginMessage"></div>
+</div>
+
+<div id="adminPanel" class="hidden">
+<div class="row">
+<h3>مدیریت محصولات</h3>
+<button class="gray" onclick="loadAdminProducts()">به‌روزرسانی</button>
+<button class="red" onclick="adminLogout()">خروج</button>
+</div>
+
+<div class="panel">
+<h3 id="productFormTitle">افزودن محصول جدید</h3>
 <input type="hidden" id="editId">
-<h2>فهرست محصولات ثبت‌شده</h2>
-<div id="adminList"></div>
-<button class="gray" style="width:100%;margin-top:15px" onclick="backShop()">بازگشت به فروشگاه</button>
-</section>
-
-<div style="display:flex;gap:8px;margin-top:20px">
-<button class="gray" style="flex:1" onclick="adminLogin()">ورود مدیر</button>
-<button class="gray" style="flex:1" onclick="showCart()">سبد خرید</button>
+<label>نام کالا</label><input id="pName" placeholder="مثلاً شیر کم‌چرب">
+<label>دسته‌بندی</label><input id="pCategory" placeholder="مثلاً لبنیات">
+<label>قیمت به تومان</label><input id="pPrice" type="number" min="0" placeholder="مثلاً ۴۵۰۰۰">
+<label>واحد</label><input id="pUnit" placeholder="عدد، بسته، کیلوگرم...">
+<label>موجودی</label><input id="pStock" type="number" min="0" value="10">
+<label>آدرس تصویر (اختیاری)</label><input id="pImage" placeholder="https://...">
+<div class="row">
+<button onclick="saveProduct()">ذخیره محصول</button>
+<button class="gray" onclick="clearProductForm()">پاک کردن فرم</button>
 </div>
+<div id="productMessage"></div>
+</div>
+
+<div id="adminProducts" class="panel">در حال دریافت محصولات...</div>
+
+<div class="panel">
+<div class="row">
+<h3>📦 سفارش‌های مشتریان</h3>
+<button onclick="loadOrders()">به‌روزرسانی سفارش‌ها</button>
+</div>
+<div id="ordersList">برای دیدن سفارش‌ها، وارد پنل مدیریت شوید.</div>
+</div>
+</div>
+</section>
 </main>
 
-<footer>آنی‌مارو | تنکابن<br>نسخه آزمایشی</footer>
+<footer style="text-align:center;padding:25px;color:#6b756d;font-size:12px">
+آنی‌مارو | هرچی بخوای، برات میاریم!
+</footer>
 
 <script>
-let products=JSON.parse(localStorage.getItem('ani_products')||'[]');
-let cart=JSON.parse(localStorage.getItem('ani_cart')||'[]');
-let category='همه';
+const SUPABASE_URL = 'https://nwtfuzsivdupivanbxmi.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_COPvTcCyF0d4L2S_H0Ctkg_Tu8Gvs4l';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-function toman(n){return Number(n).toLocaleString('fa-IR')+' تومان'}
-function saveData(){
-localStorage.setItem('ani_products',JSON.stringify(products));
-localStorage.setItem('ani_cart',JSON.stringify(cart));
+let products = [];
+let cart = [];
+let activeCategory = 'همه';
+let adminUser = null;
+window.adminProductData = [];
+
+const money = n => Number(n || 0).toLocaleString('fa-IR') + ' تومان';
+const el = id => document.getElementById(id);
+
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+function showPage(page){
+['shop','cart','admin'].forEach(p=>el(p+'Page').classList.toggle('hidden',p!==page));
+if(page==='cart') renderCart();
+if(page==='admin' && adminUser){loadAdminProducts();loadOrders();}
+window.scrollTo(0,0);
 }
-function filterCat(c){
-category=c;
-document.getElementById('productTitle').innerText='محصولات '+c;
-showProducts();
+
+function showMessage(id,text,type='notice'){
+el(id).innerHTML=`<div class="notice ${type}">${escapeHTML(text)}</div>`;
 }
-function showProducts(){
-let q=document.getElementById('search').value.trim().toLowerCase();
-let list=products.filter(p=>(category==='همه'||p.cat===category)&&p.name.toLowerCase().includes(q));
-document.getElementById('products').innerHTML=list.length?list.map(p=>`
-<div class="product">
-<img src="${safe(p.image)||'https://placehold.co/300x200?text=AniMaro'}" alt="">
-<h3>${safe(p.name)}</h3>
-<small>${safe(p.unit||'')}</small>
-<div class="price">${toman(p.price)}</div>
-<button class="orange" onclick="addCart(${p.id})">افزودن به سبد</button>
-</div>`).join(''):'<p>هنوز محصولی ثبت نشده است.</p>';
+
+async function loadProducts(){
+el('products').textContent='در حال دریافت محصولات...';
+const {data,error}=await db.from('products')
+.select('*').eq('is_active',true).order('created_at',{ascending:false});
+
+if(error){
+showMessage('message','خطا در دریافت محصولات: '+error.message,'error');
+el('products').textContent='فعلاً دریافت محصولات ممکن نیست.';
+return;
 }
-function safe(s){
-return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+products=data||[];
+renderCategories();
+renderProducts();
 }
-function addCart(id){
-let p=products.find(x=>x.id===id);
+
+function renderCategories(){
+const cats=['همه',...new Set(products.map(p=>p.category).filter(Boolean))];
+el('categories').innerHTML=cats.map(c=>
+`<button class="${c===activeCategory?'':'gray'}" onclick="setCategory('${escapeHTML(c)}')">${escapeHTML(c)}</button>`
+).join('');
+}
+
+function setCategory(c){
+activeCategory=c;
+renderCategories();
+renderProducts();
+}
+
+function renderProducts(){
+const q=el('search').value.trim().toLowerCase();
+const list=products.filter(p=>
+(activeCategory==='همه'||p.category===activeCategory)&&
+(p.name||'').toLowerCase().includes(q)
+);
+
+if(!list.length){
+el('products').innerHTML='<div class="panel">محصولی برای نمایش وجود ندارد.</div>';
+return;
+}
+
+el('products').innerHTML=list.map(p=>`
+<div class="card">
+${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" onerror="this.style.display='none'">`:''}
+<h3>${escapeHTML(p.name)}</h3>
+<div class="small">${escapeHTML(p.category||'')}</div>
+<div class="price">${money(p.price)}</div>
+<div class="small">واحد: ${escapeHTML(p.unit||'عدد')}</div>
+<div class="small">موجودی: ${Number(p.stock||0).toLocaleString('fa-IR')}</div>
+<button style="width:100%;margin-top:8px" ${Number(p.stock)<=0?'disabled':''} onclick="addToCart(${Number(p.id)})">افزودن به سبد</button>
+</div>`).join('');
+}
+
+function addToCart(id){
+const p=products.find(x=>Number(x.id)===id);
 if(!p)return;
-let item=cart.find(x=>x.id===id);
-if(item)item.qty++;
-else cart.push({id:p.id,qty:1});
-saveData();updateCount();
-alert('کالا به سبد خرید اضافه شد.');
+const found=cart.find(x=>Number(x.id)===id);
+if(found){
+if(found.qty>=Number(p.stock)){
+alert('بیشتر از موجودی کالا نمی‌توانید انتخاب کنید.');
+return;
 }
-function updateCount(){
-document.getElementById('count').innerText=cart.reduce((s,x)=>s+x.qty,0).toLocaleString('fa-IR');
+found.qty++;
+}else{
+if(Number(p.stock)<=0){alert('این کالا موجود نیست.');return;}
+cart.push({id:p.id,qty:1});
 }
-function showCart(){
-hideAll();document.getElementById('cartPage').classList.remove('hidden');
-let html='';let total=0;
-cart.forEach(x=>{
-let p=products.find(y=>y.id===x.id);
-if(!p)return;
-total+=p.price*x.qty;
-html+=`<div class="line"><span>${safe(p.name)}<br>${toman(p.price)}</span>
-<span><button class="gray" onclick="changeQty(${x.id},-1)">−</button> ${x.qty} <button class="gray" onclick="changeQty(${x.id},1)">+</button></span></div>`;
+updateCartCount();
+showMessage('message','کالا به سبد خرید اضافه شد.','success');
+}
+
+function updateCartCount(){
+el('cartCount').textContent=cart.reduce((s,x)=>s+x.qty,0).toLocaleString('fa-IR');
+}
+
+function renderCart(){
+if(!cart.length){
+el('cartItems').innerHTML='سبد خرید شما خالی است.';
+return;
+}
+let total=0;
+el('cartItems').innerHTML=cart.map(item=>{
+const p=products.find(x=>Number(x.id)===Number(item.id));
+if(!p)return '';
+total+=Number(p.price)*item.qty;
+return `<div class="item">
+<strong>${escapeHTML(p.name)}</strong>
+<div>${money(p.price)} × ${item.qty.toLocaleString('fa-IR')}</div>
+<div class="row">
+<button class="gray" onclick="changeQty(${Number(item.id)},-1)">−</button>
+<button class="gray" onclick="changeQty(${Number(item.id)},1)">+</button>
+<button class="red" onclick="removeCart(${Number(item.id)})">حذف</button>
+</div></div>`;
+}).join('')+`<h3>جمع مبلغ کالاها: ${money(total)}</h3>`;
+}
+
+function changeQty(id,delta){
+const item=cart.find(x=>Number(x.id)===id);
+const p=products.find(x=>Number(x.id)===id);
+if(!item||!p)return;
+if(delta>0&&item.qty>=Number(p.stock)){
+alert('موجودی کافی نیست.');
+return;
+}
+item.qty+=delta;
+if(item.qty<=0)removeCart(id);
+updateCartCount();
+renderCart();
+}
+
+function removeCart(id){
+cart=cart.filter(x=>Number(x.id)!==id);
+updateCartCount();
+renderCart();
+}
+
+async function submitOrder(){
+if(!cart.length){
+showMessage('orderMessage','سبد خرید خالی است.','error');
+return;
+}
+const name=el('customerName').value.trim();
+const phone=el('customerPhone').value.trim();
+const address=el('customerAddress').value.trim();
+const description=el('customerDescription').value.trim();
+
+if(!name||!phone||!address){
+showMessage('orderMessage','نام، شماره موبایل و آدرس را کامل وارد کنید.','error');
+return;
+}
+if(!/^09\d{9}$/.test(phone)){
+showMessage('orderMessage','شماره موبایل باید با 09 شروع شود و ۱۱ رقم باشد.','error');
+return;
+}
+
+el('submitBtn').disabled=true;
+el('submitBtn').textContent='در حال ثبت سفارش...';
+
+const items=cart.map(x=>({product_id:Number(x.id),quantity:Number(x.qty)}));
+const {data,error}=await db.rpc('create_customer_order',{
+p_customer_name:name,
+p_phone:phone,
+p_address:address,
+p_description:description,
+p_items:items
 });
-document.getElementById('cartItems').innerHTML=html||'سبد خرید خالی است.';
-document.getElementById('total').innerText='جمع کالاها: '+toman(total);
+
+el('submitBtn').disabled=false;
+el('submitBtn').textContent='ثبت سفارش';
+
+if(error){
+showMessage('orderMessage','سفارش ثبت نشد: '+error.message,'error');
+return;
 }
-function changeQty(id,n){
-let x=cart.find(y=>y.id===id);if(!x)return;
-x.qty+=n;if(x.qty<=0)cart=cart.filter(y=>y.id!==id);
-saveData();updateCount();showCart();
+
+cart=[];
+updateCartCount();
+renderCart();
+el('customerName').value='';
+el('customerPhone').value='';
+el('customerAddress').value='';
+el('customerDescription').value='';
+showMessage('orderMessage','سفارش شما با موفقیت ثبت شد. کد پیگیری: '+data,'success');
 }
-function submitOrder(){
-if(!cart.length){alert('سبد خرید خالی است.');return}
-let name=document.getElementById('customer').value.trim();
-let phone=document.getElementById('phone').value.trim();
-let address=document.getElementById('address').value.trim();
-if(!name||!phone||!address){alert('نام، شماره تماس و آدرس را وارد کنید.');return}
-let order={date:new Date().toLocaleString('fa-IR'),name,phone,address,description:document.getElementById('description').value,items:cart,total:cart.reduce((s,x)=>{let p=products.find(y=>y.id===x.id);return s+(p?p.price*x.qty:0)},0)};
-let orders=JSON.parse(localStorage.getItem('ani_orders')||'[]');
-orders.push(order);localStorage.setItem('ani_orders',JSON.stringify(orders));
-cart=[];saveData();updateCount();
-document.getElementById('orderResult').innerText='درخواست به‌صورت آزمایشی در همین مرورگر ذخیره شد؛ هنوز برای مدیر ارسال نشده است.';
+
+async function adminLogin(){
+const email=el('adminEmail').value.trim();
+const password=el('adminPassword').value;
+
+if(!email||!password){
+showMessage('loginMessage','ایمیل و رمز عبور را وارد کنید.','error');
+return;
 }
-function adminLogin(){
-let pass=prompt('رمز آزمایشی مدیر را وارد کنید:');
-if(pass!=='2468'){alert('رمز اشتباه است.');return}
-hideAll();document.getElementById('admin').classList.remove('hidden');adminList();
+
+const {data,error}=await db.auth.signInWithPassword({email,password});
+
+if(error){
+showMessage('loginMessage','ورود انجام نشد: '+error.message,'error');
+return;
 }
-function saveProduct(){
-let name=document.getElementById('pname').value.trim();
-let price=Number(document.getElementById('pprice').value);
-if(!name||!price||price<1){alert('نام و قیمت معتبر وارد کنید.');return}
-let id=document.getElementById('editId').value;
-let p={id:id?Number(id):Date.now(),name,cat:document.getElementById('pcat').value,price,unit:document.getElementById('punit').value,image:document.getElementById('pimage').value};
-if(id)products=products.map(x=>x.id===Number(id)?p:x);
-else products.push(p);
-saveData();clearForm();adminList();showProducts();
-alert('محصول ذخیره شد.');
+
+adminUser=data.user;
+
+if(adminUser.app_metadata?.role!=='admin'){
+await db.auth.signOut();
+adminUser=null;
+showMessage('loginMessage','این حساب دسترسی مدیر ندارد.','error');
+return;
 }
-function adminList(){
-document.getElementById('adminList').innerHTML=products.map(p=>`
-<div class="line"><span>${safe(p.name)}<br><small>${toman(p.price)}</small></span>
-<span><button class="gray" onclick="editProduct(${p.id})">ویرایش</button>
-<button class="orange" onclick="deleteProduct(${p.id})">حذف</button></span></div>`).join('')||'محصولی ثبت نشده است.';
+
+el('loginBox').classList.add('hidden');
+el('adminPanel').classList.remove('hidden');
+loadAdminProducts();
+loadOrders();
 }
+
+async function adminLogout(){
+await db.auth.signOut();
+adminUser=null;
+el('adminPanel').classList.add('hidden');
+el('loginBox').classList.remove('hidden');
+el('adminPassword').value='';
+showMessage('loginMessage','از حساب مدیریت خارج شدید.','success');
+}
+
+function clearProductForm(){
+['editId','pName','pCategory','pPrice','pUnit','pImage'].forEach(id=>el(id).value='');
+el('pStock').value=10;
+el('productFormTitle').textContent='افزودن محصول جدید';
+}
+
+async function saveProduct(){
+if(!adminUser){
+showMessage('productMessage','ابتدا وارد حساب مدیر شوید.','error');
+return;
+}
+
+const name=el('pName').value.trim();
+const category=el('pCategory').value.trim();
+const price=Number(el('pPrice').value);
+const unit=el('pUnit').value.trim()||'عدد';
+const stock=Number(el('pStock').value);
+const image_url=el('pImage').value.trim()||null;
+
+if(!name||!category||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0){
+showMessage('productMessage','نام، دسته‌بندی، قیمت و موجودی را درست وارد کنید.','error');
+return;
+}
+
+const row={name,category,price,unit,stock,image_url,is_active:true};
+const id=el('editId').value;
+
+const result=id
+?await db.from('products').update(row).eq('id',id)
+:await db.from('products').insert(row);
+
+if(result.error){
+showMessage('productMessage','ذخیره نشد: '+result.error.message,'error');
+return;
+}
+
+showMessage('productMessage','محصول با موفقیت ذخیره شد.','success');
+clearProductForm();
+await loadAdminProducts();
+await loadProducts();
+}
+
+async function loadAdminProducts(){
+const {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});
+
+if(error){
+el('adminProducts').textContent='خطا: '+error.message;
+return;
+}
+
+window.adminProductData=data||[];
+
+el('adminProducts').innerHTML='<h3>فهرست محصولات</h3>'+
+(window.adminProductData.map(p=>`
+<div class="item">
+<strong>${escapeHTML(p.name)}</strong> — ${money(p.price)}
+<div class="small">موجودی: ${Number(p.stock||0)} | ${p.is_active?'فعال':'غیرفعال'}</div>
+<div class="row">
+<button class="gray" onclick="editProduct(${Number(p.id)})">ویرایش</button>
+<button class="${p.is_active?'red':'orange'}" onclick="toggleProduct(${Number(p.id)},${!p.is_active})">${p.is_active?'غیرفعال کردن':'فعال کردن'}</button>
+</div></div>`).join(''))||'هنوز محصولی ثبت نشده است.');
+}
+
 function editProduct(id){
-let p=products.find(x=>x.id===id);if(!p)return;
-document.getElementById('pname').value=p.name;
-document.getElementById('pcat').value=p.cat;
-document.getElementById('pprice').value=p.price;
-document.getElementById('punit').value=p.unit;
-document.getElementById('pimage').value=p.image;
-document.getElementById('editId').value=p.id;
+const p=(window.adminProductData||[]).find(x=>Number(x.id)===id);
+if(!p)return;
+
+el('editId').value=p.id;
+el('pName').value=p.name;
+el('pCategory').value=p.category;
+el('pPrice').value=p.price;
+el('pUnit').value=p.unit||'عدد';
+el('pStock').value=p.stock??0;
+el('pImage').value=p.image_url||'';
+el('productFormTitle').textContent='ویرایش محصول';
+window.scrollTo(0,0);
 }
-function deleteProduct(id){
-if(!confirm('این محصول حذف شود؟'))return;
-products=products.filter(x=>x.id!==id);cart=cart.filter(x=>x.id!==id);
-saveData();adminList();showProducts();updateCount();
+
+async function toggleProduct(id,is_active){
+const {error}=await db.from('products').update({is_active}).eq('id',id);
+if(error){
+alert('خطا: '+error.message);
+return;
 }
-function clearForm(){
-['pname','pprice','punit','pimage','editId'].forEach(id=>document.getElementById(id).value='');
+await loadAdminProducts();
+await loadProducts();
 }
-function hideAll(){
-['shop','cartPage','admin'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+
+async function loadOrders(){
+if(!adminUser)return;
+
+el('ordersList').textContent='در حال دریافت سفارش‌ها...';
+
+const {data:orders,error}=await db.from('orders')
+.select('*').order('created_at',{ascending:false}).limit(100);
+
+if(error){
+el('ordersList').textContent='خطا در دریافت سفارش‌ها: '+error.message;
+return;
 }
-function backShop(){
-hideAll();document.getElementById('shop').classList.remove('hidden');
+
+if(!orders?.length){
+el('ordersList').textContent='هنوز سفارشی ثبت نشده است.';
+return;
 }
-showProducts();updateCount();
+
+const ids=orders.map(o=>o.id);
+
+// دریافت اقلام سفارش‌ها؛ نام متغیر خطا اصلاح شده است.
+const {data:items,error:itemError}=await db.from('order_items')
+.select('*').in('order_id',ids);
+
+if(itemError){
+el('ordersList').textContent='خطا در دریافت اقلام سفارش: '+itemError.message;
+return;
+}
+
+el('ordersList').innerHTML=orders.map(o=>{
+const lines=(items||[]).filter(i=>i.order_id===o.id);
+const statuses=[
+['new','جدید'],
+['confirmed','تأیید شده'],
+['preparing','در حال آماده‌سازی'],
+['sent','ارسال شده'],
+['completed','تحویل شده']
+];
+
+return `<div class="item">
+<strong>سفارش ${escapeHTML(o.id)}</strong>
+<p>مشتری: ${escapeHTML(o.customer_name)} | موبایل: ${escapeHTML(o.phone)}</p>
+<p>آدرس: ${escapeHTML(o.address)}</p>
+<p>توضیحات: ${escapeHTML(o.description||'—')}</p>
+<p>اقلام: ${lines.map(i=>escapeHTML(i.product_name)+' × '+Number(i.quantity)).join('، ')}</p>
+<strong>مبلغ کالاها: ${money(o.total)}</strong>
+<p>وضعیت فعلی: ${escapeHTML(o.status||'new')}</p>
+<select id="status-${escapeHTML(o.id)}">
+${statuses.map(s=>`<option value="${s[0]}" ${o.status===s[0]?'selected':''}>${s[1]}</option>`).join('')}
+</select>
+<button onclick="updateOrderStatus('${escapeHTML(o.id)}')">ثبت وضعیت</button>
+</div>`;
+}).join('');
+}
+
+async function updateOrderStatus(id){
+const status=el('status-'+id).value;
+const {error}=await db.from('orders').update({status}).eq('id',id);
+
+if(error){
+alert('وضعیت تغییر نکرد: '+error.message);
+return;
+}
+alert('وضعیت سفارش به‌روزرسانی شد.');
+loadOrders();
+}
+
+(async function init(){
+const {data}=await db.auth.getSession();
+
+if(data.session?.user?.app_metadata?.role==='admin'){
+adminUser=data.session.user;
+el('loginBox').classList.add('hidden');
+el('adminPanel').classList.remove('hidden');
+}
+
+await loadProducts();
+})();
 </script>
 </body>
 </html>
