@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آنی‌مارو | بازار شهر، دم در خانه</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#f5f7f3;color:#26352c}
+header{background:#16834a;color:white;padding:24px 18px;text-align:center}
+header h1{font-size:30px;margin:5px}
+header p{margin:8px 0}
+main{padding:18px;max-width:650px;margin:auto}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px}
+h2{font-size:19px;margin-top:25px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.item{background:white;border-radius:13px;padding:17px 5px;text-align:center;box-shadow:0 2px 8px #0000000c}
+.item span{font-size:27px;display:block;margin-bottom:8px}
+.order{background:white;padding:16px;border-radius:14px;margin-top:20px}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0;font-family:inherit}
+button{background:#f28b20;color:white;border:0;padding:14px;border-radius:10px;width:100%;font-size:16px;font-weight:bold}
+footer{text-align:center;padding:25px;color:#777;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🛵 آنی‌مارو</h1>
+<p>بازار شهر، دم در خانه!</p>
+<strong>سفارش آسان، خرید سریع</strong>
+</header>
+<main>
+<input class="search" placeholder="🔍 دنبال چی می‌گردی؟">
+<h2>دسته‌بندی کالاها</h2>
+<div class="categories">
+<div class="item"><span>🛒</span>سوپرمارکت</div>
+<div class="item"><span>🍞</span>نان</div>
+<div class="item"><span>🍎</span>میوه و سبزی</div>
+<div class="item"><span>🥛</span>لبنیات</div>
+<div class="item"><span>🍗</span>پروتئینی</div>
+<div class="item"><span>🍦</span>بستنی</div>
+<div class="item"><span>🥤</span>نوشیدنی</div>
+<div class="item"><span>🍫</span>تنقلات</div>
+<div class="item"><span>🧴</span>شوینده</div>
+</div>
+<div class="order">
+<h2>سفارش کالای دلخواه</h2>
+<p>هر چیزی لازم داری، اینجا بنویس.</p>
+<input id="name" placeholder="نام شما">
+<input id="phone" placeholder="شماره تماس">
+<input id="address" placeholder="آدرس تحویل در تنکابن">
+<textarea id="details" rows="3" placeholder="کالای موردنظر و توضیحات سفارش"></textarea>
+<button onclick="sendOrder()">ثبت درخواست سفارش</button>
+<p id="result"></p>
+</div>
+</main>
+<footer>آنی‌مارو | تنکابن<br>نسخه آزمایشی</footer>
+<script>
+function sendOrder(){
+const n=document.getElementById('name').value.trim();
+const p=document.getElementById('phone').value.trim();
+const a=document.getElementById('address').value.trim();
+const d=document.getElementById('details').value.trim();
+if(!n||!p||!a||!d){
+document.getElementById('result').innerText='لطفاً همه قسمت‌ها را تکمیل کنید.';
+return;
+}
+document.getElementById('result').innerText='درخواست شما آماده ثبت آزمایشی است. برای ثبت واقعی باید سامانه سفارش متصل شود.';
+}
+</script>
+</body>
+</html>
