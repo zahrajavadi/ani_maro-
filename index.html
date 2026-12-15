@@ -3,70 +3,235 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>آنی‌مارو | بازار شهر، دم در خانه</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آنی‌مارو | خرید آسان در تنکابن</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#f5f7f3;color:#26352c}
-header{background:#16834a;color:white;padding:24px 18px;text-align:center}
-header h1{font-size:30px;margin:5px}
-header p{margin:8px 0}
-main{padding:18px;max-width:650px;margin:auto}
-.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px}
-h2{font-size:19px;margin-top:25px}
-.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.item{background:white;border-radius:13px;padding:17px 5px;text-align:center;box-shadow:0 2px 8px #0000000c}
-.item span{font-size:27px;display:block;margin-bottom:8px}
-.order{background:white;padding:16px;border-radius:14px;margin-top:20px}
-input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0;font-family:inherit}
-button{background:#f28b20;color:white;border:0;padding:14px;border-radius:10px;width:100%;font-size:16px;font-weight:bold}
-footer{text-align:center;padding:25px;color:#777;font-size:12px}
+body{margin:0;background:#f4f7f3;color:#26352c;font-family:Tahoma,Arial}
+header{background:#147c46;color:white;padding:22px 16px;text-align:center}
+header h1{font-size:30px;margin:4px}
+header p{margin:8px}
+main{max-width:750px;margin:auto;padding:15px}
+.top{display:flex;gap:8px;margin:15px 0}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit;margin:5px 0}
+button{border:0;border-radius:10px;padding:12px;font:inherit;cursor:pointer}
+.orange{background:#f28b20;color:white}
+.green{background:#147c46;color:white}
+.gray{background:#e8eee9;color:#26352c}
+.top button{white-space:nowrap}
+h2{font-size:19px;margin-top:24px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.cat{background:white;border-radius:12px;padding:13px 5px;text-align:center;cursor:pointer;border:1px solid #eee}
+.cat span{display:block;font-size:25px;margin-bottom:6px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product{background:white;border-radius:14px;padding:10px;box-shadow:0 2px 8px #0000000c}
+.product img{width:100%;height:115px;object-fit:cover;border-radius:10px;background:#eee}
+.product h3{font-size:14px;margin:9px 0}
+.price{color:#147c46;font-weight:bold;margin:8px 0}
+.product button{width:100%}
+.panel,.cart{background:white;padding:15px;border-radius:14px;margin-top:18px}
+.hidden{display:none}
+.actions{display:flex;gap:7px;margin-top:8px}
+.actions button{flex:1}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:10px 0}
+.line button{padding:7px 11px}
+small{color:#777}
+footer{text-align:center;padding:25px;color:#777}
+.notice{padding:12px;background:#fff3dc;border-radius:10px;margin:12px 0;font-size:13px}
 </style>
 </head>
 <body>
 <header>
 <h1>🛵 آنی‌مارو</h1>
 <p>بازار شهر، دم در خانه!</p>
-<strong>سفارش آسان، خرید سریع</strong>
+<strong>خرید آسان در سراسر تنکابن</strong>
 </header>
+
 <main>
-<input class="search" placeholder="🔍 دنبال چی می‌گردی؟">
+<div class="top">
+<input id="search" placeholder="🔍 جست‌وجوی کالا..." oninput="showProducts()">
+<button class="orange" onclick="showCart()">🛒 سبد <span id="count">۰</span></button>
+</div>
+
+<section id="shop">
 <h2>دسته‌بندی کالاها</h2>
 <div class="categories">
-<div class="item"><span>🛒</span>سوپرمارکت</div>
-<div class="item"><span>🍞</span>نان</div>
-<div class="item"><span>🍎</span>میوه و سبزی</div>
-<div class="item"><span>🥛</span>لبنیات</div>
-<div class="item"><span>🍗</span>پروتئینی</div>
-<div class="item"><span>🍦</span>بستنی</div>
-<div class="item"><span>🥤</span>نوشیدنی</div>
-<div class="item"><span>🍫</span>تنقلات</div>
-<div class="item"><span>🧴</span>شوینده</div>
+<div class="cat" onclick="filterCat('سوپرمارکت')"><span>🛒</span>سوپرمارکت</div>
+<div class="cat" onclick="filterCat('نان')"><span>🍞</span>نان</div>
+<div class="cat" onclick="filterCat('میوه و سبزی')"><span>🍎</span>میوه و سبزی</div>
+<div class="cat" onclick="filterCat('لبنیات')"><span>🥛</span>لبنیات</div>
+<div class="cat" onclick="filterCat('پروتئینی')"><span>🍗</span>پروتئینی</div>
+<div class="cat" onclick="filterCat('بستنی')"><span>🍦</span>بستنی</div>
+<div class="cat" onclick="filterCat('نوشیدنی')"><span>🥤</span>نوشیدنی</div>
+<div class="cat" onclick="filterCat('تنقلات')"><span>🍫</span>تنقلات</div>
+<div class="cat" onclick="filterCat('شوینده')"><span>🧴</span>شوینده</div>
 </div>
-<div class="order">
-<h2>سفارش کالای دلخواه</h2>
-<p>هر چیزی لازم داری، اینجا بنویس.</p>
-<input id="name" placeholder="نام شما">
+
+<h2 id="productTitle">محصولات فروشگاه</h2>
+<div class="products" id="products"></div>
+</section>
+
+<section id="cartPage" class="cart hidden">
+<h2>🛒 سبد خرید شما</h2>
+<div id="cartItems"></div>
+<h3 id="total">جمع کالاها: ۰ تومان</h3>
+<div class="notice">هزینه ارسال جداگانه محاسبه و پیش از تأیید نهایی اعلام می‌شود.</div>
+<h2>مشخصات تحویل</h2>
+<input id="customer" placeholder="نام و نام خانوادگی">
 <input id="phone" placeholder="شماره تماس">
-<input id="address" placeholder="آدرس تحویل در تنکابن">
-<textarea id="details" rows="3" placeholder="کالای موردنظر و توضیحات سفارش"></textarea>
-<button onclick="sendOrder()">ثبت درخواست سفارش</button>
-<p id="result"></p>
+<textarea id="address" placeholder="آدرس دقیق در تنکابن"></textarea>
+<textarea id="description" placeholder="توضیحات سفارش (اختیاری)"></textarea>
+<button class="green" style="width:100%" onclick="submitOrder()">ثبت درخواست سفارش</button>
+<p id="orderResult"></p>
+<button class="gray" style="width:100%;margin-top:8px" onclick="backShop()">بازگشت به فروشگاه</button>
+</section>
+
+<section id="admin" class="panel hidden">
+<h2>⚙️ مدیریت محصولات</h2>
+<div class="notice">این پنل در حال حاضر آزمایشی است و فقط روی همین مرورگر اطلاعات را ذخیره می‌کند.</div>
+<input id="pname" placeholder="نام محصول">
+<select id="pcat">
+<option>سوپرمارکت</option><option>نان</option>
+<option>میوه و سبزی</option><option>لبنیات</option>
+<option>پروتئینی</option><option>بستنی</option>
+<option>نوشیدنی</option><option>تنقلات</option><option>شوینده</option>
+</select>
+<input id="pprice" type="number" placeholder="قیمت به تومان">
+<input id="punit" placeholder="واحد (مثلاً عدد، بسته، کیلو)">
+<input id="pimage" placeholder="لینک تصویر کالا (اختیاری)">
+<button class="green" style="width:100%" onclick="saveProduct()">ذخیره محصول</button>
+<input type="hidden" id="editId">
+<h2>فهرست محصولات ثبت‌شده</h2>
+<div id="adminList"></div>
+<button class="gray" style="width:100%;margin-top:15px" onclick="backShop()">بازگشت به فروشگاه</button>
+</section>
+
+<div style="display:flex;gap:8px;margin-top:20px">
+<button class="gray" style="flex:1" onclick="adminLogin()">ورود مدیر</button>
+<button class="gray" style="flex:1" onclick="showCart()">سبد خرید</button>
 </div>
 </main>
+
 <footer>آنی‌مارو | تنکابن<br>نسخه آزمایشی</footer>
+
 <script>
-function sendOrder(){
-const n=document.getElementById('name').value.trim();
-const p=document.getElementById('phone').value.trim();
-const a=document.getElementById('address').value.trim();
-const d=document.getElementById('details').value.trim();
-if(!n||!p||!a||!d){
-document.getElementById('result').innerText='لطفاً همه قسمت‌ها را تکمیل کنید.';
-return;
+let products=JSON.parse(localStorage.getItem('ani_products')||'[]');
+let cart=JSON.parse(localStorage.getItem('ani_cart')||'[]');
+let category='همه';
+
+function toman(n){return Number(n).toLocaleString('fa-IR')+' تومان'}
+function saveData(){
+localStorage.setItem('ani_products',JSON.stringify(products));
+localStorage.setItem('ani_cart',JSON.stringify(cart));
 }
-document.getElementById('result').innerText='درخواست شما آماده ثبت آزمایشی است. برای ثبت واقعی باید سامانه سفارش متصل شود.';
+function filterCat(c){
+category=c;
+document.getElementById('productTitle').innerText='محصولات '+c;
+showProducts();
 }
+function showProducts(){
+let q=document.getElementById('search').value.trim().toLowerCase();
+let list=products.filter(p=>(category==='همه'||p.cat===category)&&p.name.toLowerCase().includes(q));
+document.getElementById('products').innerHTML=list.length?list.map(p=>`
+<div class="product">
+<img src="${safe(p.image)||'https://placehold.co/300x200?text=AniMaro'}" alt="">
+<h3>${safe(p.name)}</h3>
+<small>${safe(p.unit||'')}</small>
+<div class="price">${toman(p.price)}</div>
+<button class="orange" onclick="addCart(${p.id})">افزودن به سبد</button>
+</div>`).join(''):'<p>هنوز محصولی ثبت نشده است.</p>';
+}
+function safe(s){
+return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function addCart(id){
+let p=products.find(x=>x.id===id);
+if(!p)return;
+let item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({id:p.id,qty:1});
+saveData();updateCount();
+alert('کالا به سبد خرید اضافه شد.');
+}
+function updateCount(){
+document.getElementById('count').innerText=cart.reduce((s,x)=>s+x.qty,0).toLocaleString('fa-IR');
+}
+function showCart(){
+hideAll();document.getElementById('cartPage').classList.remove('hidden');
+let html='';let total=0;
+cart.forEach(x=>{
+let p=products.find(y=>y.id===x.id);
+if(!p)return;
+total+=p.price*x.qty;
+html+=`<div class="line"><span>${safe(p.name)}<br>${toman(p.price)}</span>
+<span><button class="gray" onclick="changeQty(${x.id},-1)">−</button> ${x.qty} <button class="gray" onclick="changeQty(${x.id},1)">+</button></span></div>`;
+});
+document.getElementById('cartItems').innerHTML=html||'سبد خرید خالی است.';
+document.getElementById('total').innerText='جمع کالاها: '+toman(total);
+}
+function changeQty(id,n){
+let x=cart.find(y=>y.id===id);if(!x)return;
+x.qty+=n;if(x.qty<=0)cart=cart.filter(y=>y.id!==id);
+saveData();updateCount();showCart();
+}
+function submitOrder(){
+if(!cart.length){alert('سبد خرید خالی است.');return}
+let name=document.getElementById('customer').value.trim();
+let phone=document.getElementById('phone').value.trim();
+let address=document.getElementById('address').value.trim();
+if(!name||!phone||!address){alert('نام، شماره تماس و آدرس را وارد کنید.');return}
+let order={date:new Date().toLocaleString('fa-IR'),name,phone,address,description:document.getElementById('description').value,items:cart,total:cart.reduce((s,x)=>{let p=products.find(y=>y.id===x.id);return s+(p?p.price*x.qty:0)},0)};
+let orders=JSON.parse(localStorage.getItem('ani_orders')||'[]');
+orders.push(order);localStorage.setItem('ani_orders',JSON.stringify(orders));
+cart=[];saveData();updateCount();
+document.getElementById('orderResult').innerText='درخواست به‌صورت آزمایشی در همین مرورگر ذخیره شد؛ هنوز برای مدیر ارسال نشده است.';
+}
+function adminLogin(){
+let pass=prompt('رمز آزمایشی مدیر را وارد کنید:');
+if(pass!=='2468'){alert('رمز اشتباه است.');return}
+hideAll();document.getElementById('admin').classList.remove('hidden');adminList();
+}
+function saveProduct(){
+let name=document.getElementById('pname').value.trim();
+let price=Number(document.getElementById('pprice').value);
+if(!name||!price||price<1){alert('نام و قیمت معتبر وارد کنید.');return}
+let id=document.getElementById('editId').value;
+let p={id:id?Number(id):Date.now(),name,cat:document.getElementById('pcat').value,price,unit:document.getElementById('punit').value,image:document.getElementById('pimage').value};
+if(id)products=products.map(x=>x.id===Number(id)?p:x);
+else products.push(p);
+saveData();clearForm();adminList();showProducts();
+alert('محصول ذخیره شد.');
+}
+function adminList(){
+document.getElementById('adminList').innerHTML=products.map(p=>`
+<div class="line"><span>${safe(p.name)}<br><small>${toman(p.price)}</small></span>
+<span><button class="gray" onclick="editProduct(${p.id})">ویرایش</button>
+<button class="orange" onclick="deleteProduct(${p.id})">حذف</button></span></div>`).join('')||'محصولی ثبت نشده است.';
+}
+function editProduct(id){
+let p=products.find(x=>x.id===id);if(!p)return;
+document.getElementById('pname').value=p.name;
+document.getElementById('pcat').value=p.cat;
+document.getElementById('pprice').value=p.price;
+document.getElementById('punit').value=p.unit;
+document.getElementById('pimage').value=p.image;
+document.getElementById('editId').value=p.id;
+}
+function deleteProduct(id){
+if(!confirm('این محصول حذف شود؟'))return;
+products=products.filter(x=>x.id!==id);cart=cart.filter(x=>x.id!==id);
+saveData();adminList();showProducts();updateCount();
+}
+function clearForm(){
+['pname','pprice','punit','pimage','editId'].forEach(id=>document.getElementById(id).value='');
+}
+function hideAll(){
+['shop','cartPage','admin'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+}
+function backShop(){
+hideAll();document.getElementById('shop').classList.remove('hidden');
+}
+showProducts();updateCount();
 </script>
 </body>
 </html>
