@@ -37,7 +37,7 @@ label{font-size:14px}
 .error{background:#ffe9e9}
 .item{border-bottom:1px solid #e8eee8;padding:12px 0;overflow-wrap:anywhere}
 </style>
-</head>
+<link rel="manifest" href="./manifest.webmanifest">\n<meta name="theme-color" content="#187b48">\n</head>
 <body>
 <header>
 <h1>🛵 آنی‌مارو</h1>
@@ -529,6 +529,11 @@ el('adminPanel').classList.remove('hidden');
 
 await loadProducts();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>
