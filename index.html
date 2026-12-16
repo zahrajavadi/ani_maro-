@@ -483,11 +483,11 @@ return;
 el('ordersList').innerHTML=orders.map(o=>{
 const lines=(items||[]).filter(i=>i.order_id===o.id);
 const statuses=[
-['new','جدید'],
-['confirmed','تأیید شده'],
+['pending','در انتظار'],
 ['preparing','در حال آماده‌سازی'],
 ['sent','ارسال شده'],
-['completed','تحویل شده']
+['delivered','تحویل شده'],
+['cancelled','لغو شده']
 ];
 
 return `<div class="item">
