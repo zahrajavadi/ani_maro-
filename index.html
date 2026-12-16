@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>آنی‌مارو | بازار شهر، دم در خانه!</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="if(!window.supabase?.createClient)this.onerror()" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js'}else{window.SUPABASE_SDK_ERROR=true}"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f5f7f2;color:#243328}
@@ -135,6 +135,12 @@ label{font-size:14px}
 <script>
 const SUPABASE_URL = 'https://nwtfuzsivdupivanbxmi.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_COPvTcCyF0d4L2S_H0Ctkg_Tu8Gvs4l';
+if(!window.supabase?.createClient){
+  document.getElementById('products').textContent='کتابخانه اتصال فروشگاه بارگذاری نشد؛ اتصال اینترنت یا دسترسی به سرویس لازم است.';
+  document.getElementById('message').innerHTML='<div class="notice error">اتصال فنی فروشگاه برقرار نشد. صفحه را با اینترنت پایدار دوباره باز کنید.</div>';
+  document.getElementById('loginMessage').innerHTML='<div class="notice error">سامانه ورود مدیر بارگذاری نشده است؛ فعلاً رمز را دوباره وارد نکنید.</div>';
+  throw new Error('Supabase browser SDK failed to load');
+}
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let products = [];
@@ -334,7 +340,13 @@ showMessage('loginMessage','ایمیل و رمز عبور را وارد کنید
 return;
 }
 
-const {data,error}=await db.auth.signInWithPassword({email,password});
+let data,error;
+try {
+  ({data,error}=await db.auth.signInWithPassword({email,password}));
+} catch(err) {
+  showMessage('loginMessage','ارتباط با سامانه ورود برقرار نشد: '+(err?.message||'خطای شبکه'),'error');
+  return;
+}
 
 if(error){
 showMessage('loginMessage','ورود انجام نشد: '+error.message,'error');
