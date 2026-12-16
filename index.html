@@ -37,7 +37,9 @@ label{font-size:14px}
 .error{background:#ffe9e9}
 .item{border-bottom:1px solid #e8eee8;padding:12px 0;overflow-wrap:anywhere}
 </style>
-<link rel="manifest" href="./manifest.webmanifest">\n<meta name="theme-color" content="#187b48">\n</head>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#187b48">
+</head>
 <body>
 <header>
 <h1>🛵 آنی‌مارو</h1>
@@ -83,7 +85,7 @@ label{font-size:14px}
 <div id="loginBox" class="panel">
 <p>ورود مدیر</p>
 <label>ایمیل مدیر</label>
-<input id="adminEmail" type="email" placeholder="ایمیل حساب مدیر">
+<input id="adminEmail" type="email" value="mooghadam97@gmail.com" placeholder="ایمیل حساب مدیر">
 <label>رمز عبور</label>
 <input id="adminPassword" type="password" placeholder="رمز عبور">
 <button onclick="adminLogin()">ورود به پنل مدیریت</button>
@@ -206,8 +208,8 @@ ${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}"
 <div class="small">${escapeHTML(p.category||'')}</div>
 <div class="price">${money(p.price)}</div>
 <div class="small">واحد: ${escapeHTML(p.unit||'عدد')}</div>
-<div class="small">موجودی: ${Number(p.stock||0).toLocaleString('fa-IR')}</div>
-<button style="width:100%;margin-top:8px" ${Number(p.stock)<=0?'disabled':''} onclick="addToCart(${Number(p.id)})">افزودن به سبد</button>
+<div class="small">${Number(p.stock||0)>0?'موجودی: '+Number(p.stock).toLocaleString('fa-IR'):'موجودی و قیمت نهایی نیازمند تأیید فروشگاه'}</div>
+<button style="width:100%;margin-top:8px" ${Number(p.stock)<=0?'disabled':''} onclick="addToCart(${Number(p.id)})">${Number(p.stock)<=0?'به‌زودی قابل سفارش':'افزودن به سبد'}</button>
 </div>`).join('');
 }
 
