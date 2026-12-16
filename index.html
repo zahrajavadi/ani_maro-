@@ -135,13 +135,18 @@ label{font-size:14px}
 <script>
 const SUPABASE_URL = 'https://nwtfuzsivdupivanbxmi.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_COPvTcCyF0d4L2S_H0Ctkg_Tu8Gvs4l';
-if(!window.supabase?.createClient){
-  document.getElementById('products').textContent='کتابخانه اتصال فروشگاه بارگذاری نشد؛ اتصال اینترنت یا دسترسی به سرویس لازم است.';
-  document.getElementById('message').innerHTML='<div class="notice error">اتصال فنی فروشگاه برقرار نشد. صفحه را با اینترنت پایدار دوباره باز کنید.</div>';
-  document.getElementById('loginMessage').innerHTML='<div class="notice error">سامانه ورود مدیر بارگذاری نشده است؛ فعلاً رمز را دوباره وارد نکنید.</div>';
-  throw new Error('Supabase browser SDK failed to load');
+const SDK_READY = !!window.supabase?.createClient;
+const db = SDK_READY ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+if (!SDK_READY) {
+  document.getElementById('loginMessage').innerHTML='<div class="notice error">کتابخانه ورود مدیر بارگذاری نشد؛ فهرست محصولات همچنان از مسیر مستقیم بارگذاری می‌شود.</div>';
 }
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// پاک‌سازی نسخه‌های قدیمی کش‌شده تا گوشی فایل تازه سایت را دریافت کند.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(reg => reg.unregister())).catch(() => {});
+}
+if ('caches' in window) {
+  caches.keys().then(keys => keys.forEach(key => caches.delete(key))).catch(() => {});
+}
 
 let products = [];
 let cart = [];
@@ -169,17 +174,28 @@ el(id).innerHTML=`<div class="notice ${type}">${escapeHTML(text)}</div>`;
 
 async function loadProducts(){
 el('products').textContent='در حال دریافت محصولات...';
-const {data,error}=await db.from('products')
-.select('*').eq('is_active',true).order('created_at',{ascending:false});
-
-if(error){
-showMessage('message','خطا در دریافت محصولات: '+error.message,'error');
-el('products').textContent='فعلاً دریافت محصولات ممکن نیست.';
-return;
+try {
+  let data;
+  if (db) {
+    const result = await db.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false});
+    if (result.error) throw result.error;
+    data = result.data;
+  } else {
+    // مسیر مستقل از SDK برای اینکه خرابی CDN مانع نمایش فروشگاه نشود.
+    const url = SUPABASE_URL + '/rest/v1/products?select=*&is_active=eq.true&order=created_at.desc';
+    const response = await fetch(url, {headers:{apikey:SUPABASE_KEY, Authorization:'Bearer '+SUPABASE_KEY, Accept:'application/json'}});
+    if (!response.ok) throw new Error('HTTP '+response.status+' در دریافت محصولات');
+    data = await response.json();
+  }
+  products = Array.isArray(data) ? data : [];
+  renderCategories();
+  renderProducts();
+  if (!products.length) showMessage('message','فعلاً محصول فعالی برای نمایش ثبت نشده است.','notice');
+  else el('message').innerHTML='';
+} catch(error) {
+  showMessage('message','خطا در دریافت محصولات: '+(error?.message||'خطای نامشخص'),'error');
+  el('products').textContent='دریافت محصولات انجام نشد؛ جزئیات خطا در پیام بالا نمایش داده شد.';
 }
-products=data||[];
-renderCategories();
-renderProducts();
 }
 
 function renderCategories(){
@@ -332,6 +348,10 @@ showMessage('orderMessage','سفارش شما با موفقیت ثبت شد. ک�
 }
 
 async function adminLogin(){
+if (!db) {
+  showMessage('loginMessage','کتابخانه ورود مدیر بارگذاری نشده است؛ فهرست محصولات مستقل از آن کار می‌کند.','error');
+  return;
+}
 const email=el('adminEmail').value.trim();
 const password=el('adminPassword').value;
 
