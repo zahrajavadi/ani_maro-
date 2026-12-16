@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>آنی‌مارو | بازار شهر، دم در خانه!</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f5f7f2;color:#243328}
@@ -521,15 +521,22 @@ loadOrders();
 }
 
 (async function init(){
-const {data}=await db.auth.getSession();
+  // Load the public storefront independently from the admin session check.
+  loadProducts().catch(error=>{
+    const box=el('products');
+    if(box) box.textContent='خطا در راه‌اندازی فروشگاه: '+(error?.message||'اتصال برقرار نشد');
+  });
 
-if(data.session?.user?.app_metadata?.role==='admin'){
-adminUser=data.session.user;
-el('loginBox').classList.add('hidden');
-el('adminPanel').classList.remove('hidden');
-}
-
-await loadProducts();
+  try {
+    const {data,error}=await db.auth.getSession();
+    if(!error && data.session?.user?.app_metadata?.role==='admin'){
+      adminUser=data.session.user;
+      el('loginBox').classList.add('hidden');
+      el('adminPanel').classList.remove('hidden');
+    }
+  } catch(error) {
+    console.warn('بررسی نشست مدیر انجام نشد:',error);
+  }
 })();
 </script>
 <script>
