@@ -49,7 +49,7 @@ label{font-size:14px}
 <nav>
 <button onclick="showPage('shop')">فروشگاه</button>
 <button class="orange" onclick="showPage('cart')">سبد خرید <span id="cartCount">۰</span></button>
-<button class="gray" onclick="showPage('admin')">مدیریت</button>
+<button type="button" class="gray" onclick="document.getElementById('shopPage').classList.add('hidden');document.getElementById('cartPage').classList.add('hidden');document.getElementById('adminPage').classList.remove('hidden');window.scrollTo(0,0)">مدیریت</button>
 </nav>
 
 <main>
