@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zahrajavadi.github.io/ani_maro-/sitemap.xml
